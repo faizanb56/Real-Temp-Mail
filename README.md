@@ -181,6 +181,12 @@ Register once, log in, then create a mailbox.
 - **Copy button (New se opar):** Email address copy karne ke liye New
   button ke upar ek bara **Copy** button bhi hai (input ke andar wala
   chhota copy icon bhi waisa ka waisa hai).
+- **Inbox preview saf + OTP Copy + Mail Back (2026-11-29):** Inbox preview
+  mein ab raw HTML/CSS nahi dikhta — `<style>` ka CSS, tags aur
+  `&nbsp;` hat kar saaf text aata hai. Khuli hui mail mein neeche bara
+  **← Back** button hai. Inbox card mein OTP ke saath chhota **Copy**
+  button hai — OTP detect hota hai (4/6 digit, ya letter+digit mix jaise
+  AB12CD), tap karte hi copy ho jata hai ("Copied ✓").
 
 ## Honest limit
 This is a static single-file site, so login data and saved mails live in that

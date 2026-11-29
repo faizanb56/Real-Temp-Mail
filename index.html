@@ -249,6 +249,9 @@
             <div id="modal-body" class="p-6 overflow-y-auto max-h-[60vh] text-gray-300 leading-relaxed">
                 <!-- Content -->
             </div>
+            <div class="p-4 border-t border-zinc-800">
+                <button onclick="closeModal()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold p-3 rounded-xl">← Back</button>
+            </div>
         </div>
     </div>
 
@@ -521,7 +524,20 @@
             if (!d.email) throw new Error('No email returned');
             return { address: d.email, password: '', token: '', provider: 'temp.tf' };
         }
-        function stripHtml(h) { return String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+        /* Preview saf karne ke liye: <style>/<script>/<head> ka andar wala
+           CSS/JS text bhi hatana zaroori hai — warna inbox preview mein
+           ":root { color-scheme... }" jaisa raw CSS nazar aata hai. Phir
+           tags hatao, HTML entities decode karo, whitespace collapse karo. */
+        function stripHtml(h) {
+            let s = String(h || '');
+            s = s.replace(/<style[\s\S]*?<\/style>/gi, ' ');
+            s = s.replace(/<script[\s\S]*?<\/script>/gi, ' ');
+            s = s.replace(/<head[\s\S]*?<\/head>/gi, ' ');
+            s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+            s = s.replace(/<[^>]*>/g, ' ');
+            s = s.replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#0?39;/g, "'").replace(/&apos;/gi, "'");
+            return s.replace(/\s+/g, ' ').trim();
+        }
         /* Refresh fix: Mail.tm / Mail.gw tokens expire. On 401, get a fresh
            token with the saved address+password and retry once, instead of
            failing Refresh forever. Returns true if re-auth worked. */
@@ -687,7 +703,7 @@
         }
 
         /* ---------- Fetch messages (per provider) + save to localStorage ---------- */
-        function normalize(list) { return list.map(m => ({ id: String(m.id), from: (m.from && m.from.address) || m.from || '', subject: m.subject || '(No Subject)', intro: m.intro || m.text || '', createdAt: m.createdAt || m.date || new Date().toISOString(), body: m.body || null, html: m.html || null })); }
+        function normalize(list) { return list.map(m => ({ id: String(m.id), from: (m.from && m.from.address) || m.from || '', subject: m.subject || '(No Subject)', intro: stripHtml(m.intro || m.text || ''), createdAt: m.createdAt || m.date || new Date().toISOString(), body: m.body || null, html: m.html || null })); }
         /* Refresh fix: (1) overlapping refresh nahi — 5s auto-refresh agar
            pichla fetch abhi chal raha ho to skip; (2) fail ho to 2s baad
            ek dafa retry; (3) phir bhi fail ho to saved mails mehfooz rehte hain. */
@@ -735,7 +751,9 @@
                        dete hain, openMail ko dobara fetch nahi karna parta. */
                     fresh = (data.data || []).map(m => {
                         const isHtml = (m.bodyContentType || 'text').toLowerCase() === 'html';
-                        const text = isHtml ? stripHtml(m.body || '') : (m.body || '');
+                        /* Hamesha stripHtml — text body mein bhi kabhi kabhi
+                           raw HTML hota hai (jaise "<div dir=...>H</div>"). */
+                        const text = stripHtml(m.body || '');
                         return { id: String(m.id), from: m.from || '', subject: m.subject || '(No Subject)', intro: text.slice(0, 120), createdAt: m.date || new Date().toISOString(), body: isHtml ? null : (m.body || ''), html: isHtml ? (m.body || null) : null };
                     });
                 }
@@ -810,13 +828,39 @@
             messages.forEach(msg => {
                 const card = document.createElement('div');
                 card.className = 'mail-card p-5 bg-zinc-900 rounded-2xl border border-zinc-800 cursor-pointer transition-all flex justify-between items-center';
-                const otp = extractOtp((msg.subject || '') + ' ' + (msg.intro || ''));
-                card.innerHTML = '<div class="flex-1 min-w-0"><h4 class="font-bold acc-text truncate">' + esc(msg.from) + '</h4><p class="text-sm text-gray-300 truncate font-semibold">' + esc(msg.subject) + '</p><p class="text-xs text-gray-500 mt-1">' + esc(msg.intro || '') + '</p>' + (otp ? '<p class="text-xs mt-1 acc-text font-bold">OTP: ' + esc(otp) + '</p>' : '') + '</div><div class="ml-4 text-[10px] text-gray-600 font-mono">' + new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</div>';
+                /* Preview hamesha clean text — purane cached mails mein bhi
+                   raw HTML ho sakta hai. OTP: pehle subject+intro, na mile
+                   to body ke pehle 500 chars mein dhoondo. */
+                const cleanIntro = stripHtml(msg.intro || '');
+                let otp = extractOtp((msg.subject || '') + ' ' + cleanIntro);
+                if (!otp) otp = extractOtp(stripHtml(msg.html || msg.body || '').slice(0, 500));
+                card.innerHTML = '<div class="flex-1 min-w-0"><h4 class="font-bold acc-text truncate">' + esc(msg.from) + '</h4><p class="text-sm text-gray-300 truncate font-semibold">' + esc(msg.subject) + '</p><p class="text-xs text-gray-500 mt-1">' + esc(cleanIntro) + '</p>' + (otp ? '<p class="text-xs mt-1 flex items-center gap-2"><span class="acc-text font-bold">OTP: ' + esc(otp) + '</span><button onclick="event.stopPropagation();copyOtpValue(\'' + esc(otp) + '\', this)" class="text-[10px] acc-bg text-white px-2 py-1 rounded-lg font-bold">Copy</button></p>' : '') + '</div><div class="ml-4 text-[10px] text-gray-600 font-mono">' + new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '</div>';
                 card.onclick = () => openMail(msg.id);
                 inboxEl.appendChild(card);
             });
         }
-        function extractOtp(text) { const m = String(text || '').match(/\b\d{4,8}\b/); return m ? m[0] : null; }
+        /* OTP detect: pehle label wala (OTP / Verification Code / code / PIN),
+           phir letter+digit mix (jaise AB12CD), phir 4-8 digits. Label ke
+           baad wala lafz sirf tab OTP hai jab usmein digit ho ya wo 4-8
+           capital letters ho — warna "code here" jaisa aam lafz pakad
+           leta (false positive). */
+        function extractOtp(text) {
+            const t = String(text || '');
+            let m = t.match(/\b(?:otp|verification\s*code|verify\s*code|code|pin)(?:\s+is)?[\s:：\-]*([A-Za-z0-9]{4,8})/i);
+            if (m && (/\d/.test(m[1]) || /^[A-Z]{4,8}$/.test(m[1]))) return m[1];
+            m = t.match(/\b(?=[A-Za-z0-9]*\d)(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{4,8}\b/);
+            if (m) return m[0];
+            m = t.match(/\b\d{4,8}\b/);
+            return m ? m[0] : null;
+        }
+        /* Inbox card wala chhota Copy button — tap karte hi OTP copy ho jaye. */
+        function copyOtpValue(code, btn) {
+            if (!code) return;
+            const done = () => { if (btn) { btn.textContent = 'Copied ✓'; setTimeout(() => { btn.textContent = 'Copy'; }, 2000); } const sl = $('status-line'); if (sl) sl.textContent = 'OTP copied: ' + code; };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(() => { fallbackCopy(code); done(); });
+            else { fallbackCopy(code); done(); }
+        }
+        function fallbackCopy(t) { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); }
         /* Saved EMAIL delete (Saved Emails view mein har card par ✕).
            Sirf favorites list se hatata hai — mailbox/server par kuch
            nahi hota. */
@@ -888,7 +932,7 @@
                 $('modal-body').innerHTML = html || esc(body || '(No content)');
                 const links = $('modal-body').getElementsByTagName('a');
                 for (const link of links) link.target = '_blank';
-                currentOtp = extractOtp((msg.subject || '') + ' ' + (body || '') + ' ' + (msg.intro || ''));
+                currentOtp = extractOtp((msg.subject || '') + ' ' + stripHtml(html || body || '') + ' ' + (msg.intro || ''));
                 const otpBtn = $('copy-otp-btn');
                 if (currentOtp) { otpBtn.classList.remove('hidden'); $('otp-value').textContent = currentOtp; } else otpBtn.classList.add('hidden');
                 $('mail-modal').classList.remove('hidden');
