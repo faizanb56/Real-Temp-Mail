@@ -47,114 +47,17 @@
         .ticker { display: inline-block; white-space: nowrap; color: #ef4444; animation: ticker-scroll 45s linear infinite; }
         .ticker-wrap:hover .ticker { animation-play-state: paused; }
         @keyframes ticker-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        /* ---- Login / Register: Faizan's supplied glass card + orbs ---- */
-        .gradient-bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
-        .orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; animation: float 9s ease-in-out infinite; }
-        .orb-1 { width: 340px; height: 340px; background: var(--accent); top: -80px; left: -60px; }
-        .orb-2 { width: 280px; height: 280px; background: #7c3aed; bottom: -60px; right: -40px; animation-delay: -3s; }
-        .orb-3 { width: 200px; height: 200px; background: #ec4899; top: 40%; left: 55%; animation-delay: -6s; }
-        .orb-4 { width: 160px; height: 160px; background: #10b981; bottom: 10%; left: 10%; animation-delay: -1.5s; }
-        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-24px); } }
-        .login-container { position: relative; z-index: 1; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; font-family: 'Inter', sans-serif; }
-        .login-card { width: 100%; max-width: 400px; background: rgba(24,24,27,.82); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,.12); border-radius: 24px; padding: 32px 28px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
-        .login-header h1 { font-size: 26px; font-weight: 600; }
-        .login-header p { color: #a1a1aa; font-size: 14px; margin-top: 4px; }
-        .input-group { position: relative; margin-top: 18px; }
-        .input-group input { width: 100%; background: rgba(0,0,0,.55); border: 1px solid #3f3f46; border-radius: 12px; padding: 13px 14px 13px 42px; color: #fff; outline: none; font-size: 14px; }
-        .input-group input:focus { border-color: var(--accent); }
-        .input-group label { position: absolute; left: 42px; top: 13px; color: #71717a; font-size: 14px; pointer-events: none; transition: .15s; }
-        .input-group input:focus + label, .input-group input:not(:placeholder-shown) + label { top: -9px; left: 36px; font-size: 11px; background: #18181b; padding: 0 6px; color: var(--accent); border-radius: 6px; }
-        .input-icon { position: absolute; left: 14px; top: 15px; color: #71717a; font-size: 14px; }
-        .btn-login { width: 100%; margin-top: 22px; padding: 13px; border-radius: 12px; background: var(--accent-dark); color: #fff; font-weight: 600; font-size: 15px; }
-        .btn-login:hover { filter: brightness(1.15); }
-        .link-btn { color: var(--accent); font-size: 13px; cursor: pointer; }
-        .link-btn:hover { text-decoration: underline; }
         .theme-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
         .theme-dot.active { border-color: #fff; }
         .tab-btn.active { background: var(--accent-dark); color: #fff; }
     </style>
 </head>
 <body class="p-4 md:p-10 flex flex-col items-center">
-
-    <!-- ===== LOGIN / REGISTER (pehle login aayega) ===== -->
-    <div id="auth-screen">
-        <div class="gradient-bg">
-            <div class="orb orb-1"></div><div class="orb orb-2"></div>
-            <div class="orb orb-3"></div><div class="orb orb-4"></div>
-        </div>
-        <div class="login-container">
-            <div class="login-card">
-                <div class="login-header">
-                    <h1 id="auth-title">Welcome Back</h1>
-                    <p id="auth-sub">sign in to continue your journey</p>
-                </div>
-                <!-- LOGIN FORM -->
-                <form id="login-form" onsubmit="return doLogin(event)">
-                    <div class="input-group">
-                        <i class="fas fa-envelope input-icon"></i>
-                        <input type="text" id="login-id" placeholder=" " required autocomplete="username" value="faizan">
-                        <label for="login-id">Email / Username</label>
-                    </div>
-                    <div class="input-group">
-                        <i class="fas fa-lock input-icon"></i>
-                        <input type="password" id="login-pass" placeholder=" " required autocomplete="current-password">
-                        <label for="login-pass">Password</label>
-                    </div>
-                    <div class="input-group">
-                        <i class="fas fa-calculator input-icon"></i>
-                        <input type="number" id="login-captcha" placeholder=" " required>
-                        <label for="login-captcha" id="login-captcha-label">Math captcha</label>
-                    </div>
-                    <p class="text-xs text-zinc-500 mt-2"><span id="login-captcha-q"></span>
-                        <span class="link-btn" onclick="newCaptcha('login')">↻ new question</span></p>
-                    <p id="login-err" class="text-red-400 text-sm mt-2 hidden"></p>
-                    <button type="submit" class="btn-login">Log in</button>
-                </form>
-                <!-- REGISTER FORM -->
-                <form id="register-form" class="hidden" onsubmit="return doRegister(event)">
-                    <div class="input-group">
-                        <i class="fas fa-user input-icon"></i>
-                        <input type="text" id="reg-name" placeholder=" " required>
-                        <label for="reg-name">Name</label>
-                    </div>
-                    <div class="input-group">
-                        <i class="fas fa-envelope input-icon"></i>
-                        <input type="email" id="reg-email" placeholder=" " required autocomplete="email">
-                        <label for="reg-email">Email address</label>
-                    </div>
-                    <div class="input-group">
-                        <i class="fas fa-at input-icon"></i>
-                        <input type="text" id="reg-user" placeholder=" " required>
-                        <label for="reg-user">Username</label>
-                    </div>
-                    <div class="input-group">
-                        <i class="fas fa-lock input-icon"></i>
-                        <input type="password" id="reg-pass" placeholder=" " required minlength="4" autocomplete="new-password">
-                        <label for="reg-pass">Password</label>
-                    </div>
-                    <div class="input-group">
-                        <i class="fas fa-calculator input-icon"></i>
-                        <input type="number" id="reg-captcha" placeholder=" " required>
-                        <label for="reg-captcha">Math captcha</label>
-                    </div>
-                    <p class="text-xs text-zinc-500 mt-2"><span id="reg-captcha-q"></span>
-                        <span class="link-btn" onclick="newCaptcha('register')">↻ new question</span></p>
-                    <p id="reg-err" class="text-red-400 text-sm mt-2 hidden"></p>
-                    <button type="submit" class="btn-login">Register</button>
-                </form>
-                <p class="text-center text-sm text-zinc-400 mt-5">
-                    <span id="auth-switch-text">Don't have an account?</span>
-                    <span class="link-btn" id="auth-switch" onclick="toggleAuth()">Create account</span>
-                </p>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===== MAIL APP (login ke baad) ===== -->
-    <div id="app-screen" class="hidden w-full flex flex-col items-center">
+    <!-- ===== MAIL APP (no login — direct open) ===== -->
+    <div id="app-screen" class="w-full flex flex-col items-center">
     <!-- Top bar: user, themes, logout -->
     <div class="w-full max-w-2xl flex items-center justify-between mb-4 px-1">
-        <span class="text-sm text-zinc-400"><i class="fas fa-user-circle"></i> <span id="user-label"></span></span>
+        <span class="text-sm text-zinc-400"><i class="fas fa-bolt"></i> No login needed</span>
         <div class="flex items-center gap-2">
             <span class="text-xs text-zinc-500 hidden sm:inline">Theme:</span>
             <span class="theme-dot active" data-theme="sky" style="background:#38bdf8" onclick="setTheme('sky',this)" title="Sky Blue"></span>
@@ -163,7 +66,7 @@
             <span class="theme-dot" data-theme="violet" style="background:#8b5cf6" onclick="setTheme('violet',this)" title="Violet"></span>
             <span class="theme-dot" data-theme="amber" style="background:#f59e0b" onclick="setTheme('amber',this)" title="Amber Gold"></span>
             <span class="theme-dot" data-theme="rose" style="background:#ec4899" onclick="setTheme('rose',this)" title="Rose Pink"></span>
-            <button onclick="doLogout()" class="text-xs bg-zinc-800 hover:bg-zinc-700 px-3 py-2 rounded-xl ml-1"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            <a href="/docs" class="text-xs bg-zinc-800 hover:bg-zinc-700 px-3 py-2 rounded-xl ml-1"><i class="fas fa-code"></i> API Docs</a>
         </div>
     </div>
 
@@ -290,19 +193,16 @@
            ek retry, hidden tab mein auto-refresh band. Mail.gw down hai,
            is liye create chain mein sab se aakhir mein 5s timeout ke saath.
            APIs: Mail.tm -> GuerrillaMail (custom name bhi support karta hai)
-           -> 1SecMail -> Mail.gw. Pre-created login 'faizan' sirf
-           password hash ke saath seed hota hai — asal password file mein
-           kahin nahi likha. Same look kept. */
-        const SESSION_DAYS = 7;
+           -> 1SecMail -> Mail.gw. Login/register 2026-12-27 ko hata diya — site direct khulti hai. */
+        /* Login/register hata diya (2026-12-27) — site direct khulti hai, data guest key mein save hota hai. */
         /* Saved mails: max 10 — user delete kare tab hi hat-te hain, warna
-           hamesha saved rehte hain (localStorage, per logged-in user). */
+           hamesha saved rehte hain (localStorage, guest). */
         const MAX_SAVED = 10;
-        const LS_USERS = 'rtm_users', LS_SESSION = 'rtm_session', LS_THEME = 'rtm_theme';
+        const LS_THEME = 'rtm_theme';
         const dataKey = u => 'rtm_data_' + u;
-        let currentUser = null, account = null, token = null, provider = null, refreshing = false;
+        let currentUser = 'guest', account = null, token = null, provider = null, refreshing = false;
         let mailboxes = [], messages = [], saved = [], currentMsg = null, currentOtp = null;
         let inboxView = 'inbox'; // inbox | saved
-        let captcha = { login: null, register: null };
 
         const $ = id => document.getElementById(id);
         const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -312,33 +212,17 @@
             set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
             del(k) { try { localStorage.removeItem(k); } catch (e) {} }
         };
-        async function hashPass(p) {
-            try {
-                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p));
-                return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-            } catch (e) { let h = 0; for (const c of p) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'h' + h; }
-        }
-        /* Pre-created login (Faizan) — sirf password ka SHA-256 hash save hai,
-           asal password file mein kahin nahi likha, taake public repo mein
-           password leak na ho. Login wahi password se kaam karega. */
-        const SEED_USERS = [
-            { user: 'faizan', name: 'Faizan', email: 'faizan@gmail.com', passHash: 'fe11d6e8eeb0f66826a022c631478c75a64eb45c0d5377f29761d412f7dfa044' }
-        ];
-        function seedUsers() {
-            const users = store.get(LS_USERS, {});
-            let changed = false;
-            for (const s of SEED_USERS) {
-                if (!users[s.user]) { users[s.user] = { name: s.name, email: s.email, user: s.user, passHash: s.passHash, createdAt: Date.now() }; changed = true; }
-            }
-            if (changed) store.set(LS_USERS, users);
-        }
         function saveData() {
             if (!currentUser) return;
             store.set(dataKey(currentUser), { mailboxes, saved, current: account });
             $('saved-count').textContent = saved.length + '/10';
         }
         function loadData() {
-            const d = store.get(dataKey(currentUser), { mailboxes: [], saved: [], current: null });
+            let d = store.get(dataKey(currentUser), null);
+            if (!d) { // purana login wala data guest mein le aao (pehli rtm_data_* key)
+                try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rtm_data_') && k !== dataKey(currentUser)) { d = store.get(k, null); if (d) break; } } } catch (e) {}
+            }
+            d = d || { mailboxes: [], saved: [], current: null };
             mailboxes = d.mailboxes || [];
             /* Saved ab email ADDRESSES hain (favorites), mail messages nahi —
                purani saved messages (jin mein .address nahi) ko drop karo. */
@@ -358,66 +242,8 @@
             store.set(LS_THEME, name);
             document.querySelectorAll('.theme-dot').forEach(d => d.classList.toggle('active', d.dataset.theme === name));
         }
-
-        /* ---------- Math captcha ---------- */
-        function makeCaptcha() {
-            const a = 2 + Math.floor(Math.random() * 9), b = 2 + Math.floor(Math.random() * 9);
-            const ops = ['+', '-', '*'], op = ops[Math.floor(Math.random() * 3)];
-            const ans = op === '+' ? a + b : op === '-' ? a - b : a * b;
-            return { q: a + ' ' + op + ' ' + b + ' = ?', ans };
-        }
-        function newCaptcha(kind) {
-            captcha[kind] = makeCaptcha();
-            $(kind === 'login' ? 'login-captcha-q' : 'reg-captcha-q').textContent = 'Solve: ' + captcha[kind].q;
-        }
-        function showErr(id, msg) { const e = $(id); e.textContent = msg; e.classList.remove('hidden'); }
-        function hideErr(id) { $(id).classList.add('hidden'); }
-
-        /* ---------- Auth: login / register / logout ---------- */
-        function toggleAuth() {
-            const loginVisible = !$('login-form').classList.contains('hidden');
-            $('login-form').classList.toggle('hidden', loginVisible);
-            $('register-form').classList.toggle('hidden', !loginVisible);
-            $('auth-title').textContent = loginVisible ? 'Create Account' : 'Welcome Back';
-            $('auth-sub').textContent = loginVisible ? 'register to start your journey' : 'sign in to continue your journey';
-            $('auth-switch-text').textContent = loginVisible ? 'Already have an account?' : "Don't have an account?";
-            $('auth-switch').textContent = loginVisible ? 'Log in' : 'Create account';
-            newCaptcha(loginVisible ? 'register' : 'login');
-        }
-        async function doRegister(ev) {
-            ev.preventDefault(); hideErr('reg-err');
-            if (parseInt($('reg-captcha').value, 10) !== captcha.register.ans) { showErr('reg-err', 'Math captcha galat hai. Dobara try karo.'); newCaptcha('register'); return false; }
-            const name = $('reg-name').value.trim(), email = $('reg-email').value.trim().toLowerCase();
-            const user = $('reg-user').value.trim().toLowerCase(), pass = $('reg-pass').value;
-            const users = store.get(LS_USERS, {});
-            if (users[user] || Object.values(users).some(u => u.email === email)) { showErr('reg-err', 'Username ya email pehle se hai.'); return false; }
-            users[user] = { name, email, user, passHash: await hashPass(pass), createdAt: Date.now() };
-            store.set(LS_USERS, users);
-            alert('Account ban gaya! Ab login karo.');
-            toggleAuth(); return false;
-        }
-        async function doLogin(ev) {
-            ev.preventDefault(); hideErr('login-err');
-            if (parseInt($('login-captcha').value, 10) !== captcha.login.ans) { showErr('login-err', 'Math captcha galat hai. Dobara try karo.'); newCaptcha('login'); return false; }
-            const id = $('login-id').value.trim().toLowerCase(), pass = $('login-pass').value;
-            const users = store.get(LS_USERS, {});
-            const user = users[id] || Object.values(users).find(u => u.email === id);
-            if (!user || user.passHash !== await hashPass(pass)) { showErr('login-err', 'Email/Username ya password galat hai.'); return false; }
-            startSession(user.user); return false;
-        }
-        function startSession(username) {
-            currentUser = username;
-            store.set(LS_SESSION, { user: username, expires: Date.now() + SESSION_DAYS * 86400000 });
-            enterApp();
-        }
-        function doLogout() {
-            store.del(LS_SESSION); currentUser = null; account = null; token = null;
-            $('app-screen').classList.add('hidden'); $('auth-screen').classList.remove('hidden');
-            newCaptcha('login');
-        }
+        /* ---------- App start (no login) ---------- */
         function enterApp() {
-            $('auth-screen').classList.add('hidden'); $('app-screen').classList.remove('hidden');
-            $('user-label').textContent = currentUser;
             loadData();
             if (account) { $('email-address').value = account; $('provider-label').textContent = providerDisplay(provider, account); renderInbox(); fetchMessages(false); }
             else createAccount();
@@ -984,14 +810,10 @@
             $('status-line').textContent = 'Address copied!';
         };
         document.getElementById('new-email-btn').onclick = () => createAccount();
-        setInterval(() => { if (currentUser && account && inboxView === 'inbox' && !document.hidden) fetchMessages(false); }, 5000);
+        setInterval(() => { if (account && inboxView === 'inbox' && !document.hidden) fetchMessages(false); }, 5000);
         window.onload = () => {
-            seedUsers();
             const theme = store.get(LS_THEME, 'sky'); setTheme(theme);
-            newCaptcha('login'); newCaptcha('register');
-            const sess = store.get(LS_SESSION, null);
-            if (sess && sess.expires > Date.now()) { currentUser = sess.user; enterApp(); }
-            else { if (sess) store.del(LS_SESSION); $('auth-screen').classList.remove('hidden'); }
+            enterApp();
         };
     </script>
 </body>

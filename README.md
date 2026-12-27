@@ -1,6 +1,26 @@
 # Real-Temp-Mail
 GENERATE TEMP MAIL FOR VERIFICATION
 
+## API version + no login + Telegram cloud — 2026-12-27
+- **Login / create account hata diya:** website direct khulti hai, koi
+  login/register/logout nahi. Purana browser data guest key mein migrate ho jata hai.
+- **API v1 (Telegram bot ke liye):** 7 core + 2 cloud endpoints —
+  `POST /api/v1/email/new`, `GET /api/v1/inbox` (refresh = dobara call),
+  `GET /api/v1/message/:id`, `DELETE /api/v1/email`, `GET /api/v1/domains`,
+  `GET /api/v1/health`, `GET /api/v1/otp`, `GET /api/v1/cloud`,
+  `POST /api/v1/cloud/save`. Full detail: [API.md](API.md), live docs: `/docs`.
+- **Telegram user-id cloud mail:** har user ki saved emails (max 50), current
+  email aur messages (max 50/email) uski `telegram_user_id` ke naam par save.
+  Storage: Vercel KV/Upstash (recommended) → Vercel Blob → memory fallback.
+  **Production ke liye Vercel dashboard se KV connect karna lazmi hai**,
+  warna health mein `storage_persistent:false` warning aayegi.
+- **Custom name:** fexpost.com waghera custom domains par `custom_name` chalta hai;
+  gmail/outlook/hotmail/high.edu.pl par random alias address banta hai.
+- **Auth:** env `TEMPMAIL_API_KEY` set karo to `X-API-Key` header lazmi.
+- Website ke purane provider calls (`/api/account`, `/api/check`) vercel.json
+  rewrites se waisay hi chalte hain; `/api/v1/*` serverless functions hain.
+
+
 ## Fixed version — same `index.html`, same look, updated in place
 
 Old problem: the old `index.html` used only `api.mail.tm`, kept the account/token

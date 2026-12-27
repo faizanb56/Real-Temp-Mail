@@ -1,1 +1,11 @@
-{"rewrites":[{"destination":"https://temp.tf/api/:path*","source":"/api/:path*"}]}
+{
+  "rewrites": [
+    { "source": "/api/account", "destination": "https://temp.tf/api/account" },
+    { "source": "/api/check", "destination": "https://temp.tf/api/check" },
+    { "source": "/api/attachment", "destination": "https://temp.tf/api/attachment" },
+    { "source": "/docs", "destination": "/docs.html" }
+  ],
+  "functions": {
+    "api/v1/[...path].js": { "maxDuration": 30 }
+  }
+}

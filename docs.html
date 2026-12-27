@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Temp Mail API Docs</title>
+<style>
+body{background:#050505;color:#e4e4e7;font-family:system-ui,sans-serif;margin:0;padding:24px;line-height:1.6}
+.wrap{max-width:860px;margin:auto}h1{color:#38bdf8}h2{color:#38bdf8;margin-top:32px}
+code{background:#18181b;padding:2px 7px;border-radius:6px;color:#7dd3fc}
+pre{background:#0c0c0e;border:1px solid #27272a;border-radius:14px;padding:16px;overflow:auto}
+.method{font-weight:800;color:#22c55e}.del{color:#f87171}
+.card{background:#0c0c0e;border:1px solid #27272a;border-radius:16px;padding:18px;margin:14px 0}
+button{background:#0284c7;color:#fff;border:0;padding:10px 18px;border-radius:12px;font-weight:700;cursor:pointer}
+a{color:#38bdf8}
+</style></head><body><div class="wrap">
+<h1>Real Temp Mail API v1</h1>
+<p>Telegram bot ke liye API. Website par login nahi hai. Har Telegram user ki saved emails + messages uski <code>telegram_user_id</code> ke naam par cloud mein save hote hain.</p>
+<p>Base: <code id="base"></code> &nbsp; <button onclick="tryHealth()">Live health check</button></p>
+<pre id="out">Health check ke liye button dabao…</pre>
+
+<h2>Setup (ek dafa)</h2>
+<div class="card">Vercel project → Storage → <b>KV (Upstash Redis)</b> connect karo (env auto set hoga), phir Settings → Environment Variables mein <code>TEMPMAIL_API_KEY</code> set karo aur redeploy karo. Phir har request mein header <code>X-API-Key</code> bhejo.</div>
+
+<h2>Endpoints — 7 core + 2 cloud</h2>
+<div class="card"><span class="method">POST</span> <code>/api/v1/email/new</code> — naya email. Body: <code>{"telegram_user_id":123456789}</code> ya custom: <code>{"telegram_user_id":123456789,"custom_name":"faizan123","domain":"fexpost.com"}</code> ya <code>{"domain":"gmail.com","style":"plus"}</code></div>
+<div class="card"><span class="method">GET</span> <code>/api/v1/inbox?telegram_user_id=ID</code> — inbox / refresh (dobara call = refresh). Har message mein <code>otp</code> ready.</div>
+<div class="card"><span class="method">GET</span> <code>/api/v1/message/:id?telegram_user_id=ID</code> — ek message full detail (sender, subject, body, OTP).</div>
+<div class="card"><span class="method del">DELETE</span> <code>/api/v1/email</code> — cloud se delete. Body: <code>{"telegram_user_id":123456789,"email":"x@fexpost.com"}</code></div>
+<div class="card"><span class="method">GET</span> <code>/api/v1/domains</code> — domains list, custom name wale alag marked.</div>
+<div class="card"><span class="method">GET</span> <code>/api/v1/health</code> — API + storage status.</div>
+<div class="card"><span class="method">GET</span> <code>/api/v1/otp?telegram_user_id=ID</code> — latest OTP extract.</div>
+<div class="card"><span class="method">GET</span> <code>/api/v1/cloud?telegram_user_id=ID</code> — saved emails + current email.</div>
+<div class="card"><span class="method">POST</span> <code>/api/v1/cloud/save</code> — existing email cloud mein save.</div>
+
+<h2>Bot flow</h2>
+<pre>/new    -> POST /email/new {telegram_user_id}
+/custom -> POST /email/new {telegram_user_id, custom_name, domain}
+/inbox  -> GET  /inbox?telegram_user_id=ID   (refresh = dobara call)
+/otp    -> GET  /otp?telegram_user_id=ID
+/saved  -> GET  /cloud?telegram_user_id=ID
+/delete -> DELETE /email {telegram_user_id, email}</pre>
+
+<h2>Python example</h2>
+<pre>import requests
+BASE = "https://realtempmail.vercel.app/api/v1"
+H = {"X-API-Key": "TUMHARI_KEY"}
+r = requests.post(f"{BASE}/email/new", json={"telegram_user_id": tg_id}, headers=H)
+email = r.json()["email"]
+r = requests.get(f"{BASE}/inbox", params={"telegram_user_id": tg_id}, headers=H)
+print(r.json()["messages"])</pre>
+<p><a href="/">← Real Temp Mail</a></p>
+<script>
+document.getElementById('base').textContent = location.origin + '/api/v1';
+async function tryHealth(){
+  const out=document.getElementById('out'); out.textContent='Checking…';
+  try{ const r=await fetch('/api/v1/health'); out.textContent=JSON.stringify(await r.json(),null,2); }
+  catch(e){ out.textContent='Fail: '+e.message; }
+}
+</script></div></body></html>
