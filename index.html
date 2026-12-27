@@ -313,7 +313,7 @@
            /api/* ko https://temp.tf/api/* par proxy karta hai — is liye
            browser se same-origin call hoti hai, CORS ka sawal hi nahi aata.
            Worker ab sirf optional backup hai (e.g. site kahin aur host ho). */
-        function tmpBase() { return TMP_WORKER_URL ? TMP_WORKER_URL.replace(/\/$/, '') : ''; }
+        function tmpBase() { return TMP_WORKER_URL ? TMP_WORKER_URL.replace(/\/$/, '') : '/api/tmp'; }
         async function tmpCreate(customLocal, customDomain) {
             const base = tmpBase(); if (!base) throw new Error('tempmail.plus worker not configured');
             const domain = customDomain && TMP_DOMAINS.includes(customDomain) ? customDomain : TMP_DOMAINS[Math.floor(Math.random() * TMP_DOMAINS.length)];
@@ -339,7 +339,7 @@
            @high.edu.pl hoti hai; OTP usi par aata hai. Custom name
            support nahi karta. */
         async function tfCreate(providers, dot, plus) {
-            const base = tmpBase();
+            const base = '';
             /* Cache-buster: /account random address deta hai — edge cache
                kabhi purana email na de de, is liye har call unique hai. */
             let q = '/api/account?dot=' + (dot === false ? '0' : '1') + '&plus=' + (plus === false ? '0' : '1');
@@ -383,7 +383,7 @@
            rehta hai (fetch logic ke liye), lekin screen par address ka
            domain dikhate hain (gmail.com / outlook.com / ...). */
         function providerDisplay(p, addr) {
-            if (p === 'temp.tf') { const d = String(addr || account || '').split('@')[1]; return d || 'Temp Mail'; }
+            if (p === 'temp.tf' || p === 'tempmail.plus') { const d = String(addr || account || '').split('@')[1]; return d || 'Temp Mail'; }
             return p || '';
         }
         /* Ek mailbox ko current banao: UI update + save + inbox render + refresh. */
@@ -432,7 +432,7 @@
                Outlook, Hotmail, high.edu.pl (random address, custom
                name nahi chalta). */
             if (TEMPTF_ONLY) {
-                domainOptions = [{ domain: 'gmail.com', provider: 'temp.tf' }, { domain: 'outlook.com', provider: 'temp.tf' }, { domain: 'hotmail.com', provider: 'temp.tf' }, { domain: 'high.edu.pl', provider: 'temp.tf' }];
+                domainOptions = [{ domain: 'gmail.com', provider: 'temp.tf' }, { domain: 'outlook.com', provider: 'temp.tf' }, { domain: 'hotmail.com', provider: 'temp.tf' }, { domain: 'high.edu.pl', provider: 'temp.tf' }].concat(TMP_DOMAINS.map(d => ({ domain: d, provider: 'tempmail.plus' })));
                 /* Provider naam nahi dikhana (temp.tf private hai) — sirf domain. */
                 sel.innerHTML = domainOptions.map(o => '<option value="' + esc(o.domain) + '">' + esc(o.domain) + '</option>').join('');
                 updateCustomPreview();
@@ -474,7 +474,7 @@
                 return;
             }
             $('custom-preview').textContent = local + '@' + dom;
-            $('custom-domain-note').textContent = opt ? ('Provider: ' + opt.provider + (opt.provider === 'guerrillamail' ? ' — GuerrillaMail custom name support karta hai.' : opt.provider === '1secmail' ? ' — 1SecMail par ye address direct use hoga, koi account create nahi hota.' : opt.provider === 'tempmail.plus' ? ' — TempMail Plus (Worker proxy se).' : '')) : '';
+            $('custom-domain-note').textContent = opt ? ('Provider: ' + opt.provider + (opt.provider === 'guerrillamail' ? ' — GuerrillaMail custom name support karta hai.' : opt.provider === '1secmail' ? ' — 1SecMail par ye address direct use hoga, koi account create nahi hota.' : opt.provider === 'tempmail.plus' ? ' — custom name chalega, inbox yahin aayega.' : '')) : '';
         }
         function customAddress() {
             $('custom-local').value = randId(8);
@@ -515,7 +515,7 @@
             }
             if (opt.provider === 'tempmail.plus') {
                 try { useMailbox(await tmpCreate(local, domain)); }
-                catch (e) { alert('TempMail Plus fail — Worker URL check karo, random address ban raha hai.'); await createAccount(); }
+                catch (e) { alert('Custom domain fail — random address ban raha hai.'); await createAccount(); }
                 return;
             }
             await createAccount(local, domain);
@@ -569,7 +569,7 @@
                     if (data && data.result === false) throw new Error('tempmail.plus: inbox failed');
                     fresh = (data.mail_list || []).map(m => ({ id: String(m.mail_id), from: m.from_mail || m.from_name || '', subject: m.subject || '(No Subject)', intro: '', createdAt: m.time || new Date().toISOString(), body: null, html: null }));
                 } else if (provider === 'temp.tf') {
-                    const base = tmpBase();
+                    const base = '';
                     const res = await fetchJSON(base + '/api/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: account }) });
                     if (!res.ok) throw new Error('Mail HTTP ' + res.status);
                     const data = await res.json();
@@ -746,7 +746,7 @@
                         const res = await fetchJSON(base + '/mails/' + id + '?email=' + encodeURIComponent(account));
                         const data = await res.json(); body = data.text; html = data.html || null;
                     } else if (provider === 'temp.tf') {
-                        const base = tmpBase();
+                        const base = '';
                         const res = await fetchJSON(base + '/api/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: account }) });
                         const data = await res.json(); const m = (data.data || []).find(x => String(x.id) === String(id));
                         if (m) { const isHtml = (m.bodyContentType || 'text').toLowerCase() === 'html'; body = isHtml ? null : (m.body || ''); html = isHtml ? (m.body || null) : null; }

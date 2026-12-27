@@ -3,6 +3,8 @@
     { "source": "/api/account", "destination": "https://temp.tf/api/account" },
     { "source": "/api/check", "destination": "https://temp.tf/api/check" },
     { "source": "/api/attachment", "destination": "https://temp.tf/api/attachment" },
+    { "source": "/api/tmp/mails", "destination": "https://tempmail.plus/api/mails" },
+    { "source": "/api/tmp/mails/:id", "destination": "https://tempmail.plus/api/mails/:id" },
     { "source": "/docs", "destination": "/docs.html" }
   ],
   "functions": {
